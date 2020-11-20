@@ -163,7 +163,7 @@ describe RedisSessionStore do
 
     context 'when successfully persisting the session' do
       it 'returns the session id' do
-        expect(store.send(:set_session, env, session_id, session_data, options))
+        expect(store.set_session(env, session_id, session_data, options))
           .to eq(session_id)
       end
     end
@@ -174,7 +174,7 @@ describe RedisSessionStore do
       end
 
       it 'returns false' do
-        expect(store.send(:set_session, env, session_id, session_data, options))
+        expect(store.set_session(env, session_id, session_data, options))
           .to eq(false)
       end
     end
@@ -183,7 +183,7 @@ describe RedisSessionStore do
       let(:options) { {} }
 
       it 'sets the session value without expiry' do
-        expect(store.send(:set_session, env, session_id, session_data, options))
+        expect(store.set_session(env, session_id, session_data, options))
           .to eq(session_id)
       end
     end
@@ -195,12 +195,12 @@ describe RedisSessionStore do
       end
 
       it 'returns false' do
-        expect(store.send(:set_session, env, session_id, session_data, options))
+        expect(store.set_session(env, session_id, session_data, options))
           .to eq(false)
       end
 
       it 'calls the on_redis_down handler' do
-        store.send(:set_session, env, session_id, session_data, options)
+        store.set_session(env, session_id, session_data, options)
         expect(@redis_down_handled).to eq(true)
       end
 
@@ -209,7 +209,7 @@ describe RedisSessionStore do
 
         it 'explodes' do
           expect do
-            store.send(:set_session, env, session_id, session_data, options)
+            store.set_session(env, session_id, session_data, options)
           end.to raise_error(Redis::CannotConnectError)
         end
       end
@@ -331,7 +331,7 @@ describe RedisSessionStore do
         it 'retrieves the prefixed private id from redis' do
           expect(redis).to receive(:get).with("#{options[:key_prefix]}#{session_id.private_id}")
 
-          store.send(:get_session, double('env'), session_id)
+          store.get_session(double('env'), session_id)
         end
       end
 
@@ -341,7 +341,7 @@ describe RedisSessionStore do
         it 'retrieves the prefixed public id from redis' do
           expect(redis).to receive(:get).with("#{options[:key_prefix]}#{fake_key}")
 
-          store.send(:get_session, double('env'), session_id)
+          store.get_session(double('env'), session_id)
         end
       end
 
@@ -356,7 +356,7 @@ describe RedisSessionStore do
         it 'returns a default new session' do
           expect(redis).not_to receive(:exists)
           expect(redis).not_to receive(:get)
-          expect(store.send(:get_session, double('env'), session_id))
+          expect(store.get_session(double('env'), session_id))
             .to eq([new_sid, {}])
         end
       end
@@ -369,12 +369,12 @@ describe RedisSessionStore do
       end
 
       it 'returns an empty session hash' do
-        expect(store.send(:get_session, double('env'), session_id).last)
+        expect(store.get_session(double('env'), session_id).last)
           .to eq({})
       end
 
       it 'returns a newly generated sid' do
-        expect(store.send(:get_session, double('env'), session_id).first)
+        expect(store.get_session(double('env'), session_id).first)
           .to eq('foop')
       end
 
@@ -383,7 +383,7 @@ describe RedisSessionStore do
 
         it 'explodes' do
           expect do
-            store.send(:get_session, double('env'), session_id)
+            store.get_session(double('env'), session_id)
           end.to raise_error(Redis::CannotConnectError)
         end
       end
@@ -441,7 +441,7 @@ describe RedisSessionStore do
         expect(redis).to receive(:del).with("#{options[:key_prefix]}#{sid.public_id}")
         expect(redis).to receive(:del).with("#{options[:key_prefix]}#{sid.private_id}")
 
-        store.send(:destroy_session, {}, sid, nil)
+        store.destroy_session({}, sid, nil)
       end
     end
   end
@@ -462,12 +462,12 @@ describe RedisSessionStore do
     shared_examples_for 'serializer' do
       it 'encodes correctly' do
         expect(redis).to receive(:set).with(session_id.private_id, expected_encoding)
-        store.send(:set_session, env, session_id, session_data, options)
+        store.set_session(env, session_id, session_data, options)
       end
 
       it 'decodes correctly' do
         allow(redis).to receive(:exists).with(session_id.private_id).and_return(true)
-        expect(store.send(:get_session, env, session_id))
+        expect(store.get_session(env, session_id))
           .to eq([session_id, session_data])
       end
     end
@@ -620,10 +620,10 @@ describe RedisSessionStore do
       sid = Rack::Session::SessionId.new('1234')
       allow(store).to receive(:redis).and_return(Redis.new)
       data1 = { 'foo' => 'bar' }
-      store.send(:set_session, env, sid, data1)
+      store.set_session(env, sid, data1)
       data2 = { 'baz' => 'wat' }
-      store.send(:set_session, env, sid, data2)
-      _, session = store.send(:get_session, env, sid)
+      store.set_session(env, sid, data2)
+      _, session = store.get_session(env, sid)
       expect(session).to eq(data2)
     end
 
@@ -632,10 +632,10 @@ describe RedisSessionStore do
       sid = Rack::Session::SessionId.new('1234')
       allow(store).to receive(:redis).and_return(Redis.new)
       data1 = { 'foo' => 'bar' }
-      store.send(:set_session, env, sid, data1)
+      store.set_session(env, sid, data1)
       data2 = { 'baz' => 'wat' }
-      store.send(:set_session, env, sid, data2)
-      _, session = store.send(:get_session, env, sid)
+      store.set_session(env, sid, data2)
+      _, session = store.get_session(env, sid)
       expect(session).to eq(data2)
     end
   end
