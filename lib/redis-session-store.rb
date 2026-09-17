@@ -200,11 +200,11 @@ class RedisSessionStore < ActionDispatch::Session::AbstractSecureStore
   # Uses built-in JSON library to encode/decode session
   class JsonSerializer
     def self.load(value)
-      JSON.parse(value, quirks_mode: true)
+      JSON.parse(value)
     end
 
     def self.dump(value)
-      JSON.generate(value, quirks_mode: true)
+      JSON.generate(value)
     end
   end
 
