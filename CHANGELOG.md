@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Support redis 6
+
 # [0.11.6] - 2024-11-12
 - Fix secure session using private_id
 - Support Rails 8
